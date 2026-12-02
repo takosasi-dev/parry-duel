@@ -518,10 +518,17 @@ func _draw_boss(pos: Vector2, boss: int, cracks: int, staggered: bool, charge: f
 	var wobble := 0.04 * sin(_time * 22.0) if staggered else 0.0
 	draw_set_transform(pos, _tilt + wobble, Vector2.ONE)
 	var pts := _boss_shape(boss)
-	var shades := PackedColorArray()
-	for p: Vector2 in pts:
-		shades.append(col.darkened(0.42 + 0.30 * clampf(p.y / 120.0, -1.0, 1.0)))
-	draw_polygon(pts, shades)
+	var tex := Kit.art("boss-%d" % boss)
+	if tex != null:  # 立体の結晶(v0.4.0。絵は 300 px 四方)。よろけは明るく。影は右下へ
+		draw_set_transform(pos + Kit.SHADOW_OFF * 2.0, _tilt + wobble, Vector2.ONE)
+		draw_texture_rect(tex, Rect2(-150, -150, 300, 300), false, Kit.SHADOW)
+		draw_set_transform(pos, _tilt + wobble, Vector2.ONE)
+		draw_texture_rect(tex, Rect2(-150, -150, 300, 300), false, Color(1.7, 1.7, 1.7) if staggered else Color.WHITE)
+	else:
+		var shades := PackedColorArray()
+		for p: Vector2 in pts:
+			shades.append(col.darkened(0.42 + 0.30 * clampf(p.y / 120.0, -1.0, 1.0)))
+		draw_polygon(pts, shades)
 	# 中の形。敵 2(振り子)は、ゆっくり左右に振れる
 	var sway := 0.42 * sin(_time * 2.4) if boss == 2 and not staggered else 0.0
 	var inner := PackedVector2Array()
@@ -529,7 +536,8 @@ func _draw_boss(pos: Vector2, boss: int, cracks: int, staggered: bool, charge: f
 		inner.append((p * 0.62).rotated(sway))
 	draw_colored_polygon(inner, Color(Kit.C_BG, 0.5))
 	Kit.outline(self, inner, Color(col, 0.55), 2.0)
-	Kit.outline(self, pts, col.lightened(0.15), 5.0)
+	if tex == null:  # 絵の時は結晶の縁の照りが輪郭になる
+		Kit.outline(self, pts, col.lightened(0.15), 5.0)
 	# 芯。予兆の間は明るくなる
 	var core := Kit.C_WHITE if staggered else (Kit.C_RED.lightened(0.5 * charge) if boss == 3 else col.lightened(0.3 + 0.5 * charge))
 	Kit.glow(self, Vector2.ZERO, 54.0 + 26.0 * charge, core, 0.25 + 0.4 * charge, 20)
@@ -592,8 +600,12 @@ func _draw_player(s: Dictionary) -> void:
 	var tri := Kit.ngon(pos, 28.0, 3)
 	if col == Kit.C_PLAYER:
 		Kit.glow(self, pos, 70.0, col, 0.16 * alpha, 20)
-	draw_colored_polygon(tri, Color(col, alpha))
-	Kit.outline(self, tri, Color(col.lightened(0.35), alpha), 2.0)
+	var me := Kit.art("player")
+	if me != null:  # 立体の三角(v0.4.0。白っぽく描いた絵に、今の色を掛ける。絵は半径の 3 倍の幅)
+		Kit.draw_art(self, me, pos, 84.0, Color(col, alpha))
+	else:
+		draw_colored_polygon(tri, Color(col, alpha))
+		Kit.outline(self, tri, Color(col.lightened(0.35), alpha), 2.0)
 	# 体力
 	var hp: int = s["player_hp"]
 	for i in B.PLAYER_HP:

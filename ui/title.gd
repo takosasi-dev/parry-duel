@@ -276,4 +276,6 @@ func _draw_demo() -> void:
 
 
 func _draw() -> void:
+	if Kit.art("deep") != null:  # 立体の絵がある時は、後ろの奥の石畳(main の背景)を透かす
+		return
 	draw_rect(Rect2(Vector2.ZERO, size), Kit.C_BG)

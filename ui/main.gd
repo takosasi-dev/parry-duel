@@ -37,6 +37,9 @@ var toast: Toast  # 実績を取った時の知らせ
 var _counts_dirty := false  # 実績の数(counts)が変わって、まだ書いていない
 
 var _back: Node2D
+var _deep: TextureRect = null  # 奥の立体の石畳(絵が無ければ null)
+const DEEP_ALPHA := 0.18  # 手前の頭や線と張り合わない濃さ
+const DEEP_SPEED := 8.0  # 上へ流れる速さ(px/秒)
 var _screen: Control = null  # タイトル・合間・結果のどれか
 var _pause: Control = null
 var _settings: Control = null
@@ -49,6 +52,22 @@ func _ready() -> void:
 	_back = Node2D.new()
 	_back.draw.connect(_draw_back)
 	add_child(_back)
+	var deep := Kit.art("deep")
+	if deep != null:  # 奥の立体の石畳(v0.4.0)。縦横に繰り返す絵を薄く重ね、ゆっくり上へ流す。絵が無ければ前のとおり
+		_deep = TextureRect.new()
+		_deep.texture = deep
+		_deep.stretch_mode = TextureRect.STRETCH_TILE
+		_deep.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_deep.modulate = Color(1, 1, 1, DEEP_ALPHA)
+		_deep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var clip := Control.new()  # 画面の柱(720×1280)の中だけに敷く。余りとメニューの画面は前と同じ無地
+		clip.clip_contents = true
+		clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		clip.add_child(_deep)
+		_back.add_child(clip)
+		var h := float(deep.get_height())
+		var t := _deep.create_tween().set_loops()
+		t.tween_property(_deep, "position:y", -h, h / DEEP_SPEED).from(0.0)
 	stage = Control.new()
 	stage.size = Vector2(B.SCREEN_W, B.SCREEN_H)
 	stage.clip_contents = true
@@ -82,6 +101,11 @@ func _ready() -> void:
 func _layout() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	stage.position = ((vp - stage.size) / 2.0).floor()
+	if _deep != null:  # 柱に合わせ、流す分(絵 1 枚の高さ)だけ下へ長く
+		var clip: Control = _deep.get_parent()
+		clip.position = stage.position
+		clip.size = stage.size
+		_deep.size = stage.size + Vector2(0, _deep.texture.get_height())
 	_back.queue_redraw()
 
 

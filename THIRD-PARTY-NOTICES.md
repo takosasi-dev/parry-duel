@@ -17,10 +17,10 @@
 - 作り方: `tools/gen_sfx.py` が、正弦波と雑音から合成する(Python の標準ライブラリだけ。録音や、ほかの人の素材は使っていない)
 - ライセンス: このリポジトリのコードと同じ [MIT](LICENSE)
 
-## アイコン(自作)
+## 絵とアイコン(自作)
 
-- ファイル: `assets/icon.png`
-- 作り方: `tools/make_icon.py` が描く(ほかの人の素材は使っていない)
+- ファイル: `assets/art/` の絵(アイコン `icon.png`・敵・自分・頭・背景の石畳)と `docs/hero.png`
+- 作り方: `tools/art/render.py` が Blender で描き、`tools/art/pack.py` が組む(ほかの人の素材は使っていない。見出しの字体は下の Noto Sans JP)
 - ライセンス: このリポジトリのコードと同じ [MIT](LICENSE)
 
 ## Godot Engine

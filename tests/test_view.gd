@@ -334,3 +334,22 @@ func test_press_before_pause_is_dropped() -> bool:
 	eq(view.duel.lock, 0, "止まる直前の押しは、再開の後に使わない")
 	_close()
 	return true
+
+
+# 立体の絵(v0.4.0): 絵があれば奥の石畳が入り、絵が無ければ前の図形のまま画面が組めて対戦が進む(二段構え)
+func test_art_and_fallback() -> bool:
+	const Kit := preload("res://ui/kit.gd")
+	var saved: Dictionary = Kit._art.duplicate()  # 置き場は消さずに戻す(読んだ絵をテストの途中で手放さない)
+	for with_art: bool in [true, false]:
+		if not with_art:
+			for n: String in ["deep", "boss-1", "boss-2", "boss-3", "player", "white", "red"]:
+				Kit._art[n] = null
+		var view := _open()
+		var label := "絵あり" if with_art else "絵なし"
+		eq(_main._deep != null, with_art, label + ": 奥の石畳")
+		eq(Kit.art("boss-1") != null, with_art, label + ": 敵の絵")
+		_frames(view, 120)
+		ok(view.duel.tick > 0, label + ": 対戦が進む")
+		_close()
+	Kit._art = saved
+	return true

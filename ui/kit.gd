@@ -22,6 +22,27 @@ const RING_R := 26.0
 
 static var _fonts := {}
 
+# 立体の絵(v0.4.0。Blender で tools/art/render.py → pack.py が assets/art/ に置く)。無ければ null で、各関数は前の図形で描く。
+static var _art := {}
+# 立体の絵が奥へ落とす影(左上からの光なので右下へずらす)。絵がある時だけ描く
+const SHADOW := Color(0.0, 0.0, 0.0, 0.5)
+const SHADOW_OFF := Vector2(5, 7)
+
+
+static func art(name: String) -> Texture2D:
+	if not _art.has(name):
+		var p := "res://assets/art/%s.png" % name
+		_art[name] = load(p) if ResourceLoader.exists(p) else null
+	return _art[name]
+
+
+# 立体の絵を中心 c・横幅 w で、影(右下)と本体を描く。tint は本体に掛ける色。shadow_k は影の濃さ・ずれの倍率
+static func draw_art(ci: CanvasItem, tex: Texture2D, c: Vector2, w: float, tint: Color = Color.WHITE, shadow_k: float = 1.0) -> void:
+	var r := Rect2(c - Vector2(w, w) / 2.0, Vector2(w, w))
+	if shadow_k > 0.0:
+		ci.draw_texture_rect(tex, Rect2(r.position + SHADOW_OFF * shadow_k, r.size), false, Color(SHADOW, SHADOW.a * tint.a))
+	ci.draw_texture_rect(tex, r, false, tint)
+
 
 static func font(weight: int = 400) -> Font:
 	if not _fonts.has(weight):
@@ -149,7 +170,11 @@ static func draw_head(ci: CanvasItem, pos: Vector2, kind: String, bright: float 
 		var r := HEAD_R_RED * scale
 		glow(ci, pos, r * 2.6, C_RED, 0.30 * bright * alpha, 20)
 		var tri := ngon(pos, r * 1.15, 3, PI / 2.0)
-		ci.draw_colored_polygon(tri, Color(C_RED.darkened(0.55 * (1.0 - bright)), alpha))
+		var rt := art("red")
+		if rt != null:  # 立体の赤い三角(絵は半径の 3 倍の幅)。縁・外の枠・中の暗い三角は下のとおりコード
+			draw_art(ci, rt, pos, r * 1.15 * 3.0, Color(Color.WHITE.darkened(0.55 * (1.0 - bright)), alpha), 0.6 * scale)
+		else:
+			ci.draw_colored_polygon(tri, Color(C_RED.darkened(0.55 * (1.0 - bright)), alpha))
 		outline(ci, tri, Color(C_BG, alpha), 3.0)
 		outline(ci, ngon(pos, r * 1.15 + 5.0, 3, PI / 2.0), Color(C_RED, 0.9 * alpha * bright), 2.0)
 		var inner := ngon(pos + Vector2(0, -1), r * 0.42, 3, PI / 2.0)
@@ -157,7 +182,11 @@ static func draw_head(ci: CanvasItem, pos: Vector2, kind: String, bright: float 
 	else:
 		var r2 := HEAD_R_WHITE * scale
 		glow(ci, pos, r2 * 2.8, C_WHITE, 0.26 * bright * alpha, 24)
-		ci.draw_circle(pos, r2, Color(C_WHITE.darkened(0.5 * (1.0 - bright)), alpha), true, -1.0, true)
+		var wt := art("white")
+		if wt != null:  # 立体の白い玉(絵は半径の 3 倍の幅)。外の輪はコード
+			draw_art(ci, wt, pos, r2 * 3.0, Color(Color.WHITE.darkened(0.5 * (1.0 - bright)), alpha), 0.6 * scale)
+		else:
+			ci.draw_circle(pos, r2, Color(C_WHITE.darkened(0.5 * (1.0 - bright)), alpha), true, -1.0, true)
 		ci.draw_arc(pos, r2 + 5.0, 0.0, TAU, 40, Color(C_WHITE, 0.55 * alpha * bright), 2.0, true)
 
 

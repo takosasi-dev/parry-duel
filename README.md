@@ -1,5 +1,7 @@
 # ParryDuel
 
+![ParryDuel。暗い六角の石畳の上で、白い弾く線に届いた白い玉を弾いて火花が散る。奥に赤い逆三角の敵、線の下に緑の三角の自分](docs/hero.png)
+
 敵の攻撃を、当たる瞬間に弾く。よろけた所へ反撃して、3 体を倒す。ブラウザで開くだけで遊べる、1 回 2〜4 分の 1 対 1 のゲームです。
 
 **遊ぶ: https://takosasi-dev.github.io/parry-duel/** (デスクトップのブラウザ向け、インストール不要)
@@ -8,7 +10,7 @@
   <img src="docs/play.gif" width="300" alt="遊んでいる様子。白い丸が線に届く瞬間に弾くと火花が出て、敵のよろけが溜まる。よろけた敵に「いま!」の合図で反撃する">
 </p>
 
-> v0.3.0。判定の窓などの調整値は、まだ人に遊んでもらって決めた値ではありません。遊んだ結果を見て変えることがあります。
+> v0.4.0。判定の窓などの調整値は、まだ人に遊んでもらって決めた値ではありません。遊んだ結果を見て変えることがあります。
 
 ## 遊び方
 
@@ -34,6 +36,8 @@
   <img src="docs/parry.png" width="240" alt="白い丸を弾いた瞬間。当たり点に火花が出ている">
   <img src="docs/stagger.png" width="240" alt="敵がよろけた所。右半分に「いま!」の輪が出ている">
 </p>
+
+v0.4.0 で、敵(六角・ひし形・逆三角の結晶)・自分の三角・攻撃の頭(白い玉・赤い三角)・背景の奥をゆっくり流れる六角の石畳を、Blender で作った立体の絵にしました。中の形の揺れ・芯の光・ひび・輪・火花などの合図は、今までどおりコードで描きます。
 
 白と赤は、色だけでなく形(丸と三角)でも見分けられます。同じ場面を白黒にした物:
 
@@ -100,6 +104,10 @@ node tests/web_drive.mjs --play key      # 1 つだけ回す。モードの一�
 python tools/subset_font.py
 python tools/gen_sfx.py
 python tools/gen_bgm.py
+
+# 立体の絵とアイコン・README の見出しを作り直す(Blender 4.2 LTS と Pillow。見出しの字体は tools/subset_font.py が取る tools/font_src/ の原本)
+blender --background --factory-startup --python tools/art/render.py -- build/art all
+python tools/art/pack.py build/art
 ```
 
 `main` に push すると、GitHub Actions(`.github/workflows/pages.yml`)がテスト・Web 書き出し・GitHub Pages への配置を行います。テストが落ちたら配置しません。書き出した物(`build/`)はコミットしません。変更の記録は [CHANGELOG.md](CHANGELOG.md)。
@@ -112,9 +120,9 @@ data/     型 30 個(patterns.json)
 ui/       画面(タイトル・対戦・合間・結果・設定・タイミング合わせ・一時停止・型の練習)と演出
 save/     ブラウザ内への保存
 audio/    効果音と BGM の再生
-assets/   字体と効果音と BGM
+assets/   字体と効果音と BGM と立体の絵(art/)
 tests/    テスト(run_tests.gd)と、ブラウザでの自動の確認(web_drive.mjs・web/)
-tools/    窓なしで回す入口(gd.py)、字体・効果音・BGM・アイコンを作るスクリプト
+tools/    窓なしで回す入口(gd.py)、字体・効果音・BGM を作るスクリプト、立体の絵を描く art/
 docs/     README の画像
 ```
 

@@ -3,7 +3,7 @@
 extends RefCounted
 
 const GAME_NAME := "ParryDuel"
-const VERSION := "v0.3.0"
+const VERSION := "v0.4.0"
 const SHARE_URL := "https://takosasi-dev.github.io/parry-duel/"
 
 # S1 タイトル
